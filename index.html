@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0d1117">
-    <title>workspace.js — CodePad</title>
+    <title>VOCE STORE — Operations Console</title>
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/png" href="adobe-pdf-icon.png">
     <style>
@@ -14,21 +14,43 @@
         body.desbloqueado #decoy { display: none; }
         @media (min-width: 768px) { #app { height: 92vh; height: 92dvh; border-radius: 12px; } }
 
-        #decoy { position: fixed; inset: 0; z-index: 1000; background: #0d1117; color: #c9d1d9; display: flex; flex-direction: column; font-family: Consolas, "Courier New", monospace; }
-        .decoy-bar { height: 42px; flex-shrink: 0; display: flex; align-items: center; gap: 9px; padding: 0 14px; background: #161b22; border-bottom: 1px solid #30363d; color: #8b949e; font-size: 13px; }
-        .decoy-dot { width: 11px; height: 11px; border-radius: 50%; background: #30363d; }
-        .decoy-file { margin-left: 12px; padding: 7px 12px; color: #c9d1d9; background: #0d1117; border-top: 1px solid #58a6ff; }
-        .decoy-editor { flex: 1; overflow: hidden; display: grid; grid-template-columns: 46px 1fr; padding: 18px 0; font-size: clamp(12px, 2.5vw, 15px); line-height: 1.65; }
-        .decoy-lines { color: #484f58; text-align: right; padding-right: 13px; user-select: none; border-right: 1px solid #21262d; }
-        .decoy-code { white-space: pre; overflow: hidden; padding-left: 16px; color: #8b949e; }
-        .kw { color: #ff7b72; } .fn { color: #d2a8ff; } .str { color: #a5d6ff; } .com { color: #8b949e; }
-        #unlock-form { position: fixed; right: 18px; bottom: 18px; width: min(330px, calc(100vw - 36px)); box-sizing: border-box; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 13px; box-shadow: 0 12px 35px rgba(0,0,0,.45); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-        .unlock-row { display: flex; gap: 8px; }
-        #unlock-key { flex: 1; min-width: 0; background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; border-radius: 6px; padding: 10px; outline: none; }
-        #unlock-key:focus { border-color: #58a6ff; }
-        #unlock-btn { border: 0; border-radius: 6px; padding: 0 14px; color: white; background: #238636; font-weight: 650; cursor: pointer; }
-        #unlock-state { min-height: 16px; margin-top: 8px; color: #8b949e; font-size: 12px; }
-        #unlock-state.error { color: #ff7b72; }
+        #decoy { position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: #000; color: #f2f2f2; display: flex; flex-direction: column; font-family: Consolas, "Cascadia Mono", "Courier New", monospace; }
+        #decoy::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .08; background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.09) 4px); mix-blend-mode: screen; }
+        .terminal-titlebar { height: 38px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 13px; background: #0b0b0b; border-bottom: 1px solid #333; color: #aaa; font-size: 12px; }
+        .terminal-dot { width: 10px; height: 10px; border-radius: 50%; background: #555; }
+        .terminal-path { margin-left: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .terminal-stage { flex: 1; min-height: 0; width: min(1180px, 100%); margin: auto; padding: clamp(12px, 2.4vw, 28px); box-sizing: border-box; display: flex; }
+        .terminal-shell { position: relative; flex: 1; min-height: 0; border: 1px solid #444; background: #000; box-shadow: inset 0 0 55px rgba(255,255,255,.025); display: flex; flex-direction: column; }
+        .terminal-brandbar { min-height: 58px; display: flex; align-items: center; gap: 13px; padding: 0 18px; border-bottom: 1px solid #333; background: linear-gradient(90deg, rgba(255,255,255,.045), transparent); }
+        #secret-access { appearance: none; border: 0; padding: 0; background: transparent; color: #fff; font: 800 clamp(17px, 2.2vw, 24px)/1 Consolas, monospace; letter-spacing: .12em; cursor: default; user-select: none; }
+        .terminal-subbrand { color: #888; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+        .terminal-live { margin-left: auto; display: flex; align-items: center; gap: 8px; color: #bbb; font-size: 10px; letter-spacing: .1em; }
+        .terminal-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.7); animation: terminalPulse 1.5s infinite; }
+        .terminal-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0,1fr) 230px; }
+        .terminal-main { position: relative; min-width: 0; min-height: 0; padding: 18px; display: flex; flex-direction: column; overflow: hidden; }
+        #terminal-output { flex: 1; min-height: 0; overflow: hidden; font-size: clamp(10px, 1.5vw, 13px); line-height: 1.65; color: #d8d8d8; }
+        .terminal-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: terminalLine .22s ease-out; }
+        .terminal-time { color: #777; margin-right: 10px; }
+        .terminal-ok { color: #fff; } .terminal-warn { color: #d0d0d0; } .terminal-dim { color: #999; }
+        .terminal-current { display: flex; align-items: center; min-height: 24px; color: #fff; font-size: clamp(10px, 1.5vw, 13px); }
+        .terminal-cursor { width: 8px; height: 15px; margin-left: 7px; background: #fff; animation: terminalBlink .85s steps(1) infinite; }
+        .terminal-side { border-left: 1px solid #333; padding: 18px 15px; color: #888; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+        .terminal-stat { padding: 12px 0; border-bottom: 1px solid #262626; }
+        .terminal-stat strong { display: block; margin-top: 5px; color: #eee; font-size: 17px; font-weight: 500; letter-spacing: 0; }
+        .terminal-meter { height: 3px; margin-top: 8px; background: #252525; overflow: hidden; }
+        .terminal-meter i { display: block; height: 100%; background: #ddd; box-shadow: 0 0 6px rgba(255,255,255,.35); animation: terminalMeter 4s ease-in-out infinite alternate; }
+        .terminal-footer { padding: 8px 18px; border-top: 1px solid #333; color: #777; font-size: 9px; letter-spacing: .13em; }
+        #unlock-form { display: none; align-items: center; gap: 7px; min-height: 28px; color: #fff; font-size: clamp(11px, 1.5vw, 13px); }
+        #decoy.access-visible #unlock-form { display: flex; }
+        #decoy.access-visible .terminal-current { display: none; }
+        #unlock-key { flex: 1; min-width: 50px; max-width: 360px; padding: 4px 0; border: 0; border-bottom: 1px solid #888; border-radius: 0; outline: none; background: transparent; color: #fff; font: inherit; caret-color: #fff; }
+        #unlock-btn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; }
+        #unlock-state { color: #888; font-size: 10px; white-space: nowrap; }
+        #unlock-state.error { color: #e36363; }
+        @keyframes terminalBlink { 50% { opacity: 0; } }
+        @keyframes terminalPulse { 50% { opacity: .25; } }
+        @keyframes terminalLine { from { opacity: 0; transform: translateY(4px); } }
+        @keyframes terminalMeter { from { width: 38%; } to { width: 91%; } }
 
         #chat-list { width: 350px; flex: 0 0 350px; background: #111b21; color: #e9edef; border-right: 1px solid #26343c; display: flex; flex-direction: column; min-height: 0; }
         .chat-list-header { height: 64px; box-sizing: border-box; display: flex; align-items: center; padding: 0 18px; background: #202c33; font-size: 21px; font-weight: 700; }
@@ -122,6 +144,15 @@
         #input-area > #mic-btn.grabando { display: inline-flex; }
         #comandos-menu { left: 0; }
         @media (max-width: 767px) {
+            .terminal-stage { padding: 0; }
+            .terminal-shell { border-left: 0; border-right: 0; }
+            .terminal-brandbar { padding: 0 13px; }
+            .terminal-grid { grid-template-columns: 1fr; }
+            .terminal-side { display: none; }
+            .terminal-main { padding: 14px 12px; }
+            .terminal-subbrand { display: none; }
+            .terminal-live { font-size: 8px; }
+            #unlock-state { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
             #app { max-width: 450px; flex-direction: column; }
             #chat-list { width: 100%; flex: 1 1 auto; border-right: 0; }
             #chat-panel { display: none; width: 100%; height: 100%; }
@@ -134,30 +165,39 @@
 </head>
 <body>
 
-<div id="decoy" aria-label="Editor de código">
-    <div class="decoy-bar"><span class="decoy-dot"></span><span class="decoy-dot"></span><span class="decoy-dot"></span><span class="decoy-file">workspace.js</span></div>
-    <div class="decoy-editor">
-        <div class="decoy-lines">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12</div>
-        <div class="decoy-code"><span class="com">// workspace utilities</span>
-<span class="kw">const</span> config = {
-  environment: <span class="str">'production'</span>,
-  cache: <span class="kw">true</span>
-};
-
-<span class="kw">async function</span> <span class="fn">initialize</span>() {
-  <span class="kw">const</span> state = <span class="kw">await</span> loadWorkspace(config);
-  renderEditor(state);
-}
-
-initialize();</div>
+<div id="decoy" aria-label="VOCE STORE Operations Console">
+    <div class="terminal-titlebar"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-path">C:\VOCE_STORE\OPS\monitor.cmd</span></div>
+    <div class="terminal-stage">
+        <section class="terminal-shell">
+            <header class="terminal-brandbar">
+                <button id="secret-access" type="button" tabindex="-1" aria-label="VOCE STORE">VOCE STORE</button>
+                <span class="terminal-subbrand">operations console / production</span>
+                <span class="terminal-live">PROCESS ACTIVE</span>
+            </header>
+            <div class="terminal-grid">
+                <main class="terminal-main">
+                    <div id="terminal-output" aria-hidden="true">
+                        <div class="terminal-line terminal-ok"><span class="terminal-time">[00:00:00]</span>[OK] operations kernel initialized</div>
+                        <div class="terminal-line terminal-dim"><span class="terminal-time">[00:00:01]</span>loading VOCE STORE production services...</div>
+                    </div>
+                    <div class="terminal-current"><span>voce.ops&gt; monitoring active workers</span><span class="terminal-cursor"></span></div>
+                    <form id="unlock-form" autocomplete="off">
+                        <span>voce.ops@secure:~$</span>
+                        <input id="unlock-key" type="password" inputmode="text" aria-label="Comando seguro" autocomplete="off" spellcheck="false">
+                        <button id="unlock-btn" type="submit" aria-label="Ejecutar">Ejecutar</button>
+                        <span id="unlock-state">awaiting command</span>
+                    </form>
+                </main>
+                <aside class="terminal-side" aria-hidden="true">
+                    <div class="terminal-stat">Cluster<strong>VS-LIM-04</strong><div class="terminal-meter"><i></i></div></div>
+                    <div class="terminal-stat">Workers<strong id="terminal-workers">24 / 24</strong><div class="terminal-meter"><i style="animation-delay:-1.2s"></i></div></div>
+                    <div class="terminal-stat">Queue<strong id="terminal-queue">128</strong><div class="terminal-meter"><i style="animation-delay:-2.1s"></i></div></div>
+                    <div class="terminal-stat">Uptime<strong id="terminal-uptime">00:00:00</strong></div>
+                </aside>
+            </div>
+            <footer class="terminal-footer">INTERNAL OPERATIONS ENVIRONMENT · AUTOMATED JOBS IN PROGRESS · DO NOT CLOSE PROCESS</footer>
+        </section>
     </div>
-    <form id="unlock-form" autocomplete="off">
-        <div class="unlock-row">
-            <input id="unlock-key" type="password" inputmode="text" aria-label="Clave de acceso" placeholder="Workspace key" autocomplete="current-password">
-            <button id="unlock-btn" type="submit">Abrir</button>
-        </div>
-        <div id="unlock-state">Entorno protegido</div>
-    </form>
 </div>
 
 <div id="modal-chat-img" onclick="if(event.target===this) cerrarChatImg()">
@@ -280,6 +320,9 @@ initialize();</div>
     let personaActiva = 'lunara';
     let tokenActivo = '';
     let appDesbloqueada = false;
+    let terminalTimer = null;
+    let terminalInicio = Date.now();
+    let toquesSecretos = [];
 
     const input = document.getElementById('message-input');
     const sendBtn = document.getElementById('send-btn');
@@ -694,6 +737,91 @@ initialize();</div>
         return tokenActivo;
     }
 
+    // ---------- FACHADA VOCE STORE ----------
+    const TERMINAL_EVENTOS = [
+        ['ok', '[OK] marketplace orders cache synchronized'],
+        ['dim', 'polling seller channels: falabella, ripley, mercadolibre'],
+        ['ok', '[OK] inventory delta committed to production'],
+        ['dim', 'dispatch worker scanning pending settlements'],
+        ['warn', '[WAIT] remote catalog response pending'],
+        ['ok', '[OK] invoice batch checksum verified'],
+        ['dim', 'refreshing Lima warehouse availability map'],
+        ['ok', '[OK] stock reconciliation completed'],
+        ['dim', 'processing VOCE STORE background queue'],
+        ['ok', '[OK] encrypted backup segment sealed'],
+        ['warn', '[RETRY] provider latency above threshold'],
+        ['ok', '[OK] worker recovered; route stable'],
+        ['dim', 'validating SKU metadata and shipment labels'],
+        ['ok', '[OK] operations heartbeat acknowledged']
+    ];
+
+    function horaTerminal() {
+        return new Date().toLocaleTimeString('en-GB', { hour12: false });
+    }
+
+    function agregarLineaTerminal(tipo, texto) {
+        const salida = document.getElementById('terminal-output');
+        if (!salida || appDesbloqueada) return;
+        const linea = document.createElement('div');
+        linea.className = 'terminal-line terminal-' + tipo;
+        const tiempo = document.createElement('span');
+        tiempo.className = 'terminal-time';
+        tiempo.textContent = '[' + horaTerminal() + ']';
+        linea.appendChild(tiempo);
+        linea.appendChild(document.createTextNode(texto));
+        salida.appendChild(linea);
+        while (salida.children.length > 18) salida.firstElementChild.remove();
+        salida.scrollTop = salida.scrollHeight;
+        const cola = document.getElementById('terminal-queue');
+        const workers = document.getElementById('terminal-workers');
+        if (cola) cola.textContent = String(80 + Math.floor(Math.random() * 180));
+        if (workers) workers.textContent = (22 + Math.floor(Math.random() * 3)) + ' / 24';
+    }
+
+    function cicloTerminal() {
+        if (appDesbloqueada) return;
+        const evento = TERMINAL_EVENTOS[Math.floor(Math.random() * TERMINAL_EVENTOS.length)];
+        agregarLineaTerminal(evento[0], evento[1]);
+        const uptime = document.getElementById('terminal-uptime');
+        if (uptime) {
+            const s = Math.floor((Date.now() - terminalInicio) / 1000);
+            uptime.textContent = String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+        }
+        terminalTimer = setTimeout(cicloTerminal, 650 + Math.random() * 1150);
+    }
+
+    function iniciarTerminal() {
+        if (terminalTimer) clearTimeout(terminalTimer);
+        terminalInicio = Date.now();
+        terminalTimer = setTimeout(cicloTerminal, 500);
+    }
+
+    function revelarAcceso() {
+        const decoy = document.getElementById('decoy');
+        decoy.classList.add('access-visible');
+        agregarLineaTerminal('ok', '[AUTH] secure maintenance channel opened');
+        const estado = document.getElementById('unlock-state');
+        estado.textContent = 'awaiting command';
+        estado.classList.remove('error');
+        setTimeout(() => document.getElementById('unlock-key').focus(), 50);
+    }
+
+    document.getElementById('secret-access').addEventListener('click', () => {
+        const ahora = Date.now();
+        toquesSecretos = toquesSecretos.filter(t => ahora - t < 2600);
+        toquesSecretos.push(ahora);
+        if (toquesSecretos.length >= 4) { toquesSecretos = []; revelarAcceso(); }
+    });
+    document.addEventListener('keydown', e => {
+        if (!appDesbloqueada && e.ctrlKey && e.altKey && e.key.toLowerCase() === 'v') {
+            e.preventDefault(); revelarAcceso();
+        }
+        if (!appDesbloqueada && e.key === 'Escape') {
+            document.getElementById('decoy').classList.remove('access-visible');
+            document.getElementById('unlock-key').value = '';
+        }
+    });
+
     function bloquearApp(mensaje) {
         appDesbloqueada = false;
         tokenActivo = '';
@@ -705,6 +833,8 @@ initialize();</div>
         estado.textContent = mensaje || 'Entorno protegido';
         estado.classList.toggle('error', !!mensaje);
         document.getElementById('unlock-key').value = '';
+        document.getElementById('decoy').classList.toggle('access-visible', !!mensaje);
+        iniciarTerminal();
     }
 
     async function validarAcceso(clave) {
@@ -724,6 +854,7 @@ initialize();</div>
             // La clave vive solo en memoria: al recargar o volver a abrir se pide otra vez.
             tokenActivo = clave;
             appDesbloqueada = true;
+            if (terminalTimer) { clearTimeout(terminalTimer); terminalTimer = null; }
             document.body.classList.add('desbloqueado');
             personaActiva = localStorage.getItem('chat_persona') === 'dios' ? 'dios' : 'lunara';
             aplicarPersona();
