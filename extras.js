@@ -80,11 +80,9 @@
     (document.getElementById('header') || document.body).appendChild(btn);
     document.getElementById('llamada-colgar').addEventListener('click', colgar);
 
-    function personaActual() {
-        return (typeof personaActiva !== 'undefined' && personaActiva === 'dios') ? 'dios' : 'lunara';
-    }
+    function personaActual() { return 'lunara'; }
 
-    function nombreActual() { return personaActual() === 'dios' ? 'Dios' : 'Lunara'; }
+    function nombreActual() { return 'Lunara'; }
 
     function setEstado(nuevo, texto) {
         estado = nuevo;
