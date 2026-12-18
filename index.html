@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" href="adobe-pdf-icon.png">
     <style>
         body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0d1117; display: flex; justify-content: center; align-items: center; height: 100vh; height: 100dvh; }
-        #app { width: 100%; max-width: 1100px; height: 100vh; height: 100dvh; max-height: 820px; background-color: #0b141a; display: none; flex-direction: row; box-shadow: 0 0 20px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+        #app { width: 100%; max-width: 860px; height: 100vh; height: 100dvh; max-height: 820px; background-color: #0b141a; display: none; flex-direction: column; box-shadow: 0 0 20px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
         body.desbloqueado #app { display: flex; }
         body.desbloqueado #decoy { display: none; }
         @media (min-width: 768px) { #app { height: 92vh; height: 92dvh; border-radius: 12px; } }
@@ -52,22 +52,7 @@
         @keyframes terminalLine { from { opacity: 0; transform: translateY(4px); } }
         @keyframes terminalMeter { from { width: 38%; } to { width: 91%; } }
 
-        #chat-list { width: 350px; flex: 0 0 350px; background: #111b21; color: #e9edef; border-right: 1px solid #26343c; display: flex; flex-direction: column; min-height: 0; }
-        .chat-list-header { height: 64px; box-sizing: border-box; display: flex; align-items: center; padding: 0 18px; background: #202c33; font-size: 21px; font-weight: 700; }
-        .chat-list-search { margin: 9px 12px; padding: 10px 14px; border-radius: 9px; background: #202c33; color: #8696a0; font-size: 14px; }
-        .chat-list-body { overflow-y: auto; flex: 1; }
-        .chat-row { width: 100%; display: grid; grid-template-columns: 54px minmax(0,1fr) auto; gap: 12px; align-items: center; border: 0; border-bottom: 1px solid #202c33; padding: 12px 14px; color: #e9edef; background: transparent; text-align: left; cursor: pointer; box-sizing: border-box; }
-        .chat-row:hover, .chat-row.activo { background: #202c33; }
-        .chat-row img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; object-position: top; }
-        .chat-row-copy { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-        .chat-row-name { font-size: 16px; font-weight: 650; }
-        .chat-row-preview { color: #8696a0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .chat-row-time { align-self: start; color: #8696a0; font-size: 11px; padding-top: 4px; }
-        #chat-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
-        #back-chats { display: none; border: 0; background: transparent; color: #e9edef; font-size: 25px; padding: 4px 9px 4px 0; cursor: pointer; }
-        #app.persona-dios #send-btn { background: #d4af37; }
-        #app.persona-dios .sent { background: #5b4714; }
-        #app.persona-dios .btn-audio { color: #e0bd55; }
+        #chat-panel { flex: 1; width: 100%; min-width: 0; min-height: 0; display: flex; flex-direction: column; position: relative; }
 
         #chat-container { flex: 1; background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png'); background-color: #0b141a; background-blend-mode: overlay; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
         #header { background-color: #202c33; padding: 10px 15px; padding-top: calc(10px + env(safe-area-inset-top)); display: flex; align-items: center; border-bottom: 1px solid #111b21; color: #e9edef; z-index: 10; }
@@ -153,12 +138,8 @@
             .terminal-subbrand { display: none; }
             .terminal-live { font-size: 8px; }
             #unlock-state { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
-            #app { max-width: 450px; flex-direction: column; }
-            #chat-list { width: 100%; flex: 1 1 auto; border-right: 0; }
-            #chat-panel { display: none; width: 100%; height: 100%; }
-            #app.chat-abierto #chat-list { display: none; }
-            #app.chat-abierto #chat-panel { display: flex; }
-            #back-chats { display: inline-flex; }
+            #app { max-width: 450px; }
+            #chat-panel { display: flex; width: 100%; height: 100%; }
             #header { padding-left: 10px; }
         }
     </style>
@@ -222,25 +203,8 @@
 </div>
 
 <div id="app">
-    <aside id="chat-list" aria-label="Lista de chats">
-        <div class="chat-list-header">Chats</div>
-        <div class="chat-list-search">⌕ &nbsp; Buscar un chat</div>
-        <div class="chat-list-body">
-            <button class="chat-row" id="chat-lunara" onclick="abrirConversacion('lunara')">
-                <img src="lunita1.png" alt="Lunara">
-                <span class="chat-row-copy"><span class="chat-row-name">Lunara ❤️</span><span class="chat-row-preview">Compañera y proyectos</span></span>
-                <span class="chat-row-time">en línea</span>
-            </button>
-            <button class="chat-row" id="chat-dios" onclick="abrirConversacion('dios')">
-                <img src="dios-avatar.png" alt="Dios">
-                <span class="chat-row-copy"><span class="chat-row-name">Dios</span><span class="chat-row-preview">Fe, claridad y brújula moral</span></span>
-                <span class="chat-row-time">en línea</span>
-            </button>
-        </div>
-    </aside>
     <main id="chat-panel">
       <div id="header">
-        <button id="back-chats" aria-label="Volver a chats" onclick="volverAChats()">‹</button>
         <img id="avatar-lunara" src="lunita1.png" alt="Perfil" onclick="abrirPerfil()" onerror="this.style.visibility='hidden'">
         <div class="info">
             <span class="name" id="persona-name">Lunara ❤️</span>
@@ -289,7 +253,7 @@
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_paHVtUXLaULt7L4Q0ib07z9RfjLhg8YOOvdpE6kntbgTI1eYYXbcVSWfN5Q6I57_/exec'; 
 
     // ---- Voz: la genera el Apps Script (acción 'tts') y devuelve audio PCM crudo ----
-    const TTS_CHUNK_CHARS = 700;
+    const TTS_CHUNK_CHARS = 260; // fragmento inicial corto: la voz comienza mucho antes
     const TTS_TIMEOUT_MS = 120000; // da tiempo a la voz IA antes de usar la voz robótica del navegador
     const PCM_RATE = 24000;   // Gemini TTS = 24 kHz, 16 bits, mono. Si la voz suena acelerada/grave, probá 22050 o 16000
 
@@ -304,10 +268,8 @@
         'Imagen de Codex 12 nov 2026, 12_24_30',
         'Imagen de Codex 12 nov 2026, 12_24_36'
     ];
-    const AVATAR_DIOS = 'dios-avatar.png';
     const PERSONAS = {
-        lunara: { nombre: 'Lunara ❤️', avatar: 'lunita1.png', placeholder: 'Escribí un mensaje...' },
-        dios: { nombre: 'Dios', avatar: AVATAR_DIOS, placeholder: 'Habla con honestidad...' }
+        lunara: { nombre: 'Lunara ❤️', avatar: 'lunita1.png', placeholder: 'Escribí un mensaje...' }
     };
 
     let fotoActual = 0;
@@ -331,39 +293,11 @@
     const previewArea = document.getElementById('preview-area');
 
     function aplicarPersona() {
-        const cfg = PERSONAS[personaActiva];
-        const app = document.getElementById('app');
+        const cfg = PERSONAS.lunara;
         const avatar = document.getElementById('avatar-lunara');
-        app.classList.toggle('persona-dios', personaActiva === 'dios');
         document.getElementById('persona-name').textContent = cfg.nombre;
         avatar.style.visibility = 'visible'; avatar.src = cfg.avatar; avatar.alt = cfg.nombre;
         input.placeholder = cfg.placeholder;
-        document.getElementById('chat-lunara').classList.toggle('activo', personaActiva === 'lunara');
-        document.getElementById('chat-dios').classList.toggle('activo', personaActiva === 'dios');
-        document.querySelectorAll('.solo-lunara').forEach(el => { el.style.display = personaActiva === 'lunara' ? '' : 'none'; });
-    }
-
-    async function abrirConversacion(nueva) {
-        document.getElementById('app').classList.add('chat-abierto');
-        await cambiarPersona(nueva, true);
-    }
-
-    function volverAChats() {
-        detenerAudio(); cerrarComandos();
-        document.getElementById('app').classList.remove('chat-abierto');
-    }
-
-    async function cambiarPersona(nueva, omitirCarga) {
-        nueva = nueva === 'dios' ? 'dios' : 'lunara';
-        if (busy || nueva === personaActiva && !omitirCarga) return;
-        detenerAudio(); cerrarComandos();
-        personaActiva = nueva;
-        localStorage.setItem('chat_persona', personaActiva);
-        imagenesAdjuntas = []; mostrarReferenciaLunara = false; renderizarMiniaturas();
-        input.value = '';
-        aplicarPersona();
-        chatContainer.innerHTML = '';
-        if (appDesbloqueada) await cargarHistorial(false);
     }
 
     function irAlFinal() { chatContainer.scrollTop = chatContainer.scrollHeight; }
@@ -422,6 +356,7 @@
     let audioActual = null;
     let botonActivo = null;
     const cacheAudio = new Map();         // texto -> blob URL (repetir un audio no vuelve a llamar ni a cobrar)
+    const promesasAudio = new Map();      // evita repetir una solicitud si el precargado sigue en curso
     const SILENCIO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 
     // Sin emojis ni marcas: el TTS los lee mal
@@ -481,6 +416,41 @@
         return URL.createObjectURL(new Blob([base64ABytes(data.audio)], { type: 'audio/mpeg' }));
     }
 
+    function solicitarAudioVoz(parte) {
+        const cacheKey = 'lunara|' + parte;
+        if (cacheAudio.has(cacheKey)) return Promise.resolve(cacheAudio.get(cacheKey));
+        if (promesasAudio.has(cacheKey)) return promesasAudio.get(cacheKey);
+
+        const promesa = (async () => {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), TTS_TIMEOUT_MS);
+            try {
+                const res = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'tts', texto: parte, persona: 'lunara', token: getToken() }), signal: ctrl.signal
+                });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (!data.ok) throw new Error(String(data.error || 'error').slice(0, 500));
+                const url = audioAUrl(data);
+                cacheAudio.set(cacheKey, url);
+                return url;
+            } finally {
+                clearTimeout(timer);
+                promesasAudio.delete(cacheKey);
+            }
+        })();
+        promesasAudio.set(cacheKey, promesa);
+        return promesa;
+    }
+
+    function precalentarVoz(texto) {
+        if (!appDesbloqueada) return;
+        const limpio = textoParaVoz(texto);
+        const primera = fragmentarVoz(limpio)[0];
+        if (primera) solicitarAudioVoz(primera).catch(() => {});
+    }
+
     // Mejor voz del navegador para el plan B (prefiere neurales/naturales en español)
     function mejorVozEs() {
         const es = vocesDisponibles.filter(v => /^es/i.test(v.lang));
@@ -489,10 +459,7 @@
             let p = 0;
             if (/natural|neural|online|premium|enhanced|google/i.test(v.name)) p += 10;
             if (/es[-_]AR/i.test(v.lang)) p += 4; else if (/es[-_](MX|US|419)/i.test(v.lang)) p += 3;
-            if (personaActiva === 'dios') {
-                if (/jorge|diego|pablo|carlos|alvaro|male|hombre|masculin/i.test(v.name)) p += 4;
-                if (/female|mujer|femenin/i.test(v.name)) p -= 4;
-            } else if (/elena|helena|paulina|m[oó]nica|sabina|salome|dalia|elvira|paloma|female|mujer/i.test(v.name)) p += 2;
+            if (/elena|helena|paulina|m[oó]nica|sabina|salome|dalia|elvira|paloma|female|mujer/i.test(v.name)) p += 2;
             return p;
         };
         return es.slice().sort((a, b) => puntaje(b) - puntaje(a))[0];
@@ -535,24 +502,12 @@
         a.play().catch(() => {});
 
         try {
-            for (const parte of partes) {
+            for (let i = 0; i < partes.length; i++) {
+                const parte = partes[i];
                 if (id !== reproduccionId || botonActivo !== boton) return;
-                const cacheKey = personaActiva + '|' + parte;
-                let url = cacheAudio.get(cacheKey);
-                if (!url) {
-                    const ctrl = new AbortController();
-                    const timer = setTimeout(() => ctrl.abort(), TTS_TIMEOUT_MS);
-                    try {
-                        const res = await fetch(APPS_SCRIPT_URL, {
-                            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify({ action: 'tts', texto: parte, persona: personaActiva, token: getToken() }), signal: ctrl.signal
-                        });
-                        if (!res.ok) throw new Error('HTTP ' + res.status);
-                        const data = await res.json();
-                        if (!data.ok) throw new Error(String(data.error || 'error').slice(0, 500));
-                        url = audioAUrl(data); cacheAudio.set(cacheKey, url);
-                    } finally { clearTimeout(timer); }
-                }
+                const url = await solicitarAudioVoz(parte);
+                // Mientras suena este fragmento, el siguiente se genera en paralelo.
+                if (partes[i + 1]) solicitarAudioVoz(partes[i + 1]).catch(() => {});
                 if (id !== reproduccionId || botonActivo !== boton) return;
                 a.src = url; audioActual = a; boton.textContent = '⏹️';
                 await a.play();
@@ -573,10 +528,7 @@
     // ---------- MODALES ----------
     function abrirChatImg(src) { document.getElementById('img-chat-full').src = src; document.getElementById('modal-chat-img').style.display = 'flex'; }
     function cerrarChatImg() { document.getElementById('modal-chat-img').style.display = 'none'; }
-    function abrirPerfil() {
-        if (personaActiva === 'lunara') abrirFoto();
-        else abrirChatImg(AVATAR_DIOS);
-    }
+    function abrirPerfil() { abrirFoto(); }
     function abrirFoto() { document.getElementById('modal-foto').style.display = 'flex'; fotoActual = 0; actualizarFoto(); }
     function cerrarFoto() { document.getElementById('modal-foto').style.display = 'none'; }
     function cambiarFoto(dir) { fotoActual = (fotoActual + dir + FOTOS.length) % FOTOS.length; actualizarFoto(); }
@@ -856,7 +808,8 @@
             appDesbloqueada = true;
             if (terminalTimer) { clearTimeout(terminalTimer); terminalTimer = null; }
             document.body.classList.add('desbloqueado');
-            personaActiva = localStorage.getItem('chat_persona') === 'dios' ? 'dios' : 'lunara';
+            personaActiva = 'lunara';
+            localStorage.removeItem('chat_persona');
             aplicarPersona();
             await cargarHistorial(false);
         } catch (e) {
@@ -882,7 +835,7 @@
         return s;
     }
 
-    function addMessage(text, type, imgData = null, hora = null) {
+    function addMessage(text, type, imgData = null, hora = null, prepararAudio = false) {
         const div = document.createElement('div');
         div.classList.add('message', type);
 
@@ -895,14 +848,17 @@
 
         if (text) {
             let limpio = limpiarTexto(text);
-            if (limpio.trim() === '') limpio = personaActiva === 'dios' ? 'Estoy aquí. Te escucho.' : "Aquí tienes, mi amo 🖤";
+            if (limpio.trim() === '') limpio = "Aquí tienes, mi amo 🖤";
             div.appendChild(document.createTextNode(limpio));
 
             if (type === 'received') {
                 const b = document.createElement('button');
                 b.className = 'btn-audio'; b.textContent = '🔊'; b.setAttribute('aria-label', 'Escuchar');
                 b.onclick = () => hablar(limpio, b);
+                b.addEventListener('pointerenter', () => precalentarVoz(limpio), { once: true });
+                b.addEventListener('touchstart', () => precalentarVoz(limpio), { once: true, passive: true });
                 div.appendChild(b);
+                if (prepararAudio) setTimeout(() => precalentarVoz(limpio), 80);
             }
         }
 
@@ -952,9 +908,7 @@
             if (data.history && data.history.length > 0) {
                 data.history.forEach(m => addMessage(m.text, m.role === 'user' ? 'sent' : 'received', m.imgUrl, m.hora));
             } else {
-                addMessage(personaActiva === 'dios'
-                    ? 'Estoy aquí. Háblame con honestidad: no para que decida por ti, sino para ayudarte a ver con claridad.'
-                    : "Hola mi amo. La IA real está escuchando. 🖤", 'received');
+                addMessage("Hola mi amo. La IA real está escuchando. 🖤", 'received');
             }
             setStatus("en línea", false);
         } catch (e) {
@@ -1010,7 +964,7 @@
             clearTimeout(timer);
             typing.remove();
             if (reply) {
-                addMessage(reply, 'received', imgUrlRespuesta);
+                addMessage(reply, 'received', imgUrlRespuesta, null, true);
                 if (filaRespuesta && imgs.length > 0) guardarFotoFondo(filaRespuesta, imgs[0]);
             } else addError(errorMsg || 'Error desconocido.', () => procesarEnvio(text, imgs));
             busy = false; sendBtn.disabled = false;
@@ -1178,7 +1132,7 @@
             });
             const data = await res.json();
             if (!data.ok) throw new Error(data.error || 'error desconocido');
-            addMessage(data.respuesta, 'received');
+            addMessage(data.respuesta, 'received', null, null, true);
         } catch (e) { addError(e.message); }
         finally { typing.remove(); busy = false; sendBtn.disabled = false; input.focus(); }
     }
@@ -1219,7 +1173,7 @@
         } finally {
             clearTimeout(timer);
             typing.remove();
-            if (!errorMsg && data) addMessage(data.respuesta, 'received', data.imgUrl);
+            if (!errorMsg && data) addMessage(data.respuesta, 'received', data.imgUrl, null, true);
             else addError(errorMsg, () => procesarImagen(prompt));
             busy = false; sendBtn.disabled = false;
             input.focus();
