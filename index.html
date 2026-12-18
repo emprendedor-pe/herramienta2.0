@@ -253,7 +253,9 @@
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw_paHVtUXLaULt7L4Q0ib07z9RfjLhg8YOOvdpE6kntbgTI1eYYXbcVSWfN5Q6I57_/exec'; 
 
     // ---- Voz: la genera el Apps Script (acción 'tts') y devuelve audio PCM crudo ----
-    const TTS_CHUNK_CHARS = 260; // fragmento inicial corto: la voz comienza mucho antes
+    // Una intervención completa conserva la misma intención y entonación.
+    // Solo se divide cuando el mensaje supera el límite seguro del backend.
+    const TTS_CHUNK_CHARS = 740;
     const TTS_TIMEOUT_MS = 120000; // da tiempo a la voz IA antes de usar la voz robótica del navegador
     const PCM_RATE = 24000;   // Gemini TTS = 24 kHz, 16 bits, mono. Si la voz suena acelerada/grave, probá 22050 o 16000
 
