@@ -25,14 +25,14 @@
     // ---------- Ajustes de la llamada ----------
     const CFG = {
         BARGE_IN: true,        // poder interrumpirla hablando. Si se corta sola (eco del parlante), ponelo en false o usá auriculares
-        SILENCIO_MS: 1100,     // silencio que indica "ya terminé de hablar"
+        SILENCIO_MS: 720,      // responde antes sin cortar pausas humanas normales
         MIN_HABLA_MS: 350,     // ruidos más cortos que esto se ignoran
-        MAX_TURNO_MS: 30000,   // máximo por turno
+        MAX_TURNO_MS: 90000,   // permite explicaciones largas durante la llamada
         UMBRAL_MIN: 0.018,     // volumen mínimo para considerar voz
         FACTOR_RUIDO: 3.2,     // la voz debe superar 3.2 veces el ruido de fondo
         BARGE_FACTOR: 2.2,
         BARGE_MS: 400,
-        CHUNK: 200,            // caracteres por fragmento de voz (más corto = empieza a hablar antes)
+        CHUNK: 740,            // una sola interpretación evita cambios de entonación entre fragmentos
         STT_TIMEOUT: 45000,
         CHAT_TIMEOUT: 60000,
         TTS_TIMEOUT: 120000
@@ -207,18 +207,24 @@
         try {
             if (blob.size < 3000) return;
             const wav = await blobAWav16k(blob);
-            const stt = await postJSON({ action: 'stt', audio: bufferABase64(wav), formato: 'wav' }, CFG.STT_TIMEOUT);
+            const chat = await postJSON({
+                action: 'call_turn',
+                audio: bufferABase64(wav),
+                formato: 'wav',
+                modo: 'llamada',
+                incluirVoz: true
+            }, CFG.TTS_TIMEOUT);
             if (!activa || id !== idTurno) return;
-            if (!stt.ok) throw new Error('No pude transcribir (' + String(stt.error || '').slice(0, 80) + ')');
-            const texto = String(stt.texto || '').trim();
+            if (!chat.ok) {
+                if (chat.error === 'sin_voz') return;
+                throw new Error(String(chat.error || 'error del servidor').slice(0, 100));
+            }
+            const texto = String(chat.textoUsuario || '').trim();
             if (texto.length < 2 || RUIDO_STT.test(texto)) return;
 
             addMessage('🎤 ' + texto, 'sent');
-            const chat = await postJSON({ mensaje: texto, modo: 'llamada' }, CFG.CHAT_TIMEOUT);
-            if (!activa || id !== idTurno) return;
-            if (!chat.ok) throw new Error(String(chat.error || 'error del servidor').slice(0, 100));
             addMessage(chat.respuesta, 'received');
-            await hablarLlamada(chat.respuesta, id);
+            await hablarLlamada(chat.respuesta, id, chat.voz || null);
         } catch (e) {
             console.error('Turno de llamada:', e);
             if (activa && id === idTurno) setEstado('procesando', '⚠️ ' + (e.name === 'AbortError' ? 'Tardó demasiado' : e.message));
@@ -259,9 +265,17 @@
         });
     }
 
-    async function hablarLlamada(texto, id) {
+    async function hablarLlamada(texto, id, vozPreparada) {
         const limpio = textoParaVoz(texto);
         if (!limpio) return;
+        if (vozPreparada && vozPreparada.audio) {
+            const urlPreparada = audioAUrl(vozPreparada);
+            cacheAudio.set(personaActual() + '|' + limpio, urlPreparada);
+            bargeDesde = null;
+            setEstado('hablando', CFG.BARGE_IN ? nombreActual() + ' está hablando… (hablá para interrumpir)' : nombreActual() + ' está hablando…');
+            await reproducir(urlPreparada);
+            return;
+        }
         const frases = partir(limpio, CFG.CHUNK);
         const pedidos = frases.map(audioParaFrase);   // se piden todas a la vez; suena la primera apenas llega
         for (let i = 0; i < frases.length; i++) {
@@ -306,9 +320,9 @@
         overlay.classList.add('abierta');
         setEstado('procesando', 'Conectando…');
 
-        // Calibrar el ruido de fondo (0,7 s)
+        // Calibrar brevemente el ruido de fondo.
         let suma = 0, n = 0;
-        const fin = Date.now() + 700;
+        const fin = Date.now() + 350;
         await new Promise(res => { const c = setInterval(() => { suma += nivelVoz(); n++; if (Date.now() > fin) { clearInterval(c); res(); } }, 50); });
         umbral = Math.max(CFG.UMBRAL_MIN, (suma / Math.max(1, n)) * CFG.FACTOR_RUIDO);
 
