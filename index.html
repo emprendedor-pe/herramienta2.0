@@ -265,11 +265,9 @@
     const MAX_IMAGENES = 4;
     const FOTOS = ['lunita1.png', 'lunita2.png', 'lunita3.png', 'lunita4.png', 'lunita5.png'];
     // Fotos públicas guardadas junto a index.html en GitHub. Se prueba PNG/JPG/JPEG automáticamente.
-    const REFERENCIAS_LUNARA_BASE = [
-        'Imagen de Codex 12 nov 2026, 12_24_13',
-        'Imagen de Codex 12 nov 2026, 12_24_30',
-        'Imagen de Codex 12 nov 2026, 12_24_36'
-    ];
+    // Referencia canónica que se adjunta automáticamente al elegir /imagen.
+    // Usamos una sola imagen principal para evitar que varias caras compitan entre sí.
+    const REFERENCIAS_LUNARA_BASE = ['lunara-referencia-realista'];
     const PERSONAS = {
         lunara: { nombre: 'Lunara ❤️', avatar: 'lunita1.png', placeholder: 'Escribí un mensaje...' }
     };
@@ -1260,3 +1258,4 @@
 <script src="extras.js"></script>
 </body>
 </html>
+
