@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPE html> 
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -100,6 +100,21 @@
         .comando-nombre { font-size: 14px; font-weight: 650; }
         .comando-ayuda { color: #aebac1; font-size: 12px; margin-top: 2px; }
 
+        #emoji-wrap { position: relative; flex-shrink: 0; }
+        #emoji-btn.activo { color: #00a884; }
+        #emoji-menu { display: none; position: absolute; left: 0; bottom: 54px; width: 250px; padding: 8px; background: #233138; border: 1px solid #3b4a54; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.55); z-index: 80; grid-template-columns: repeat(8, 1fr); gap: 2px; }
+        #emoji-menu.abierto { display: grid; }
+        .emoji-opcion { border: 0; background: transparent; color: #e9edef; font-size: 23px; line-height: 1; padding: 7px 3px; border-radius: 8px; cursor: pointer; }
+        .emoji-opcion:hover, .emoji-opcion:focus-visible { background: #2f3f48; }
+
+        #intenso-wrap { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; color: #aebac1; font-size: 11px; cursor: pointer; user-select: none; }
+        #intenso-wrap input { position: absolute; opacity: 0; pointer-events: none; }
+        .intenso-switch { width: 31px; height: 18px; border-radius: 12px; background: #45545c; position: relative; transition: background .2s; }
+        .intenso-switch::after { content: ''; position: absolute; width: 14px; height: 14px; top: 2px; left: 2px; border-radius: 50%; background: #e9edef; transition: transform .2s; }
+        #intenso-wrap input:checked + .intenso-switch { background: #e08b2e; }
+        #intenso-wrap input:checked + .intenso-switch::after { transform: translateX(13px); }
+        #intenso-wrap input:focus-visible + .intenso-switch { outline: 2px solid #53bdeb; outline-offset: 2px; }
+
         .message img { max-width: 100%; border-radius: 8px; margin-bottom: 5px; display: block; cursor: pointer; transition: filter 0.2s; }
         .message img:hover { filter: brightness(0.8); }
 
@@ -108,11 +123,15 @@
 
         #modal-foto, #modal-camara, #modal-chat-img { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 100; justify-content: center; align-items: center; flex-direction: column; }
         #modal-camara { background: #000; z-index: 110; }
-        #modal-chat-img { z-index: 120; cursor: zoom-out; }
+        #modal-chat-img { z-index: 120; cursor: zoom-out; overflow: auto; }
 
         .galeria-container { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; }
         #modal-foto img { max-width: 85%; max-height: 75vh; border-radius: 10px; object-fit: contain; }
-        #img-chat-full { max-width: 95%; max-height: 95%; object-fit: contain; border-radius: 8px; cursor: default; box-shadow: 0 0 20px rgba(0,0,0,0.8); }
+        #img-chat-full { max-width: 95%; max-height: 82%; object-fit: contain; border-radius: 8px; cursor: default; box-shadow: 0 0 20px rgba(0,0,0,0.8); transform-origin: center center; transition: transform .18s ease; }
+        #chat-img-controls { display: flex; align-items: center; gap: 8px; margin-top: 12px; z-index: 2; }
+        .chat-img-control { min-width: 38px; height: 34px; padding: 0 10px; border: 0; border-radius: 17px; background: #00a884; color: #111b21; font-weight: 700; cursor: pointer; }
+        .chat-img-control:hover { filter: brightness(1.12); }
+        #chat-img-zoom-label { min-width: 48px; color: #e9edef; text-align: center; font-size: 13px; }
 
         .nav-btn { position: absolute; background: rgba(255,255,255,0.2); color: white; border: none; font-size: 30px; padding: 10px 15px; cursor: pointer; border-radius: 5px; }
         #prev-btn { left: 15px; } #next-btn { right: 15px; }
@@ -183,6 +202,13 @@
 
 <div id="modal-chat-img" onclick="if(event.target===this) cerrarChatImg()">
     <img id="img-chat-full" src="" alt="Foto a pantalla completa">
+    <div id="chat-img-controls" aria-label="Controles de zoom">
+        <button type="button" class="chat-img-control" onclick="zoomChatImg(-0.25)" aria-label="Alejar">−</button>
+        <span id="chat-img-zoom-label">100%</span>
+        <button type="button" class="chat-img-control" onclick="zoomChatImg(0.25)" aria-label="Acercar">＋</button>
+        <button type="button" class="chat-img-control" onclick="restablecerZoomChatImg()" aria-label="Restablecer zoom">1:1</button>
+        <button type="button" class="chat-img-control" onclick="cerrarChatImg()" aria-label="Cerrar foto">Cerrar</button>
+    </div>
 </div>
 
 <div id="modal-foto" onclick="if(event.target===this) cerrarFoto()">
@@ -242,6 +268,42 @@
             </div>
         </div>
 
+        <div id="emoji-wrap">
+            <button class="btn-icon" id="emoji-btn" type="button" aria-label="Elegir emoji" aria-expanded="false" onclick="alternarEmojis(event)">😊</button>
+            <div id="emoji-menu" role="menu" aria-label="Emojis">
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😀')">😀</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😂')">😂</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😍')">😍</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('🥰')">🥰</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😘')">😘</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😉')">😉</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😏')">😏</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😤')">😤</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😭')">😭</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😅')">😅</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('🔥')">🔥</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('❤️')">❤️</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('🖤')">🖤</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('💋')">💋</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('🥵')">🥵</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('✨')">✨</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('👑')">👑</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('😘')">😘</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('👍')">👍</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('🙏')">🙏</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('🎉')">🎉</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('💪')">💪</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('🤍')">🤍</button>
+                <button type="button" class="emoji-opcion" onclick="insertarEmoji('💜')">💜</button>
+            </div>
+        </div>
+
+        <label id="intenso-wrap" title="Usar el modelo alternativo configurado en INTENSE_MODEL">
+            <input id="intenso-switch" type="checkbox">
+            <span class="intenso-switch"></span>
+            <span>Intenso</span>
+        </label>
+
         <textarea id="message-input" rows="1" placeholder="Escribí un mensaje..." autocomplete="off" enterkeyhint="send"></textarea>
         <button id="send-btn" aria-label="Enviar">➤</button>
       </div>
@@ -267,7 +329,7 @@
     // Fotos públicas guardadas junto a index.html en GitHub. Se prueba PNG/JPG/JPEG automáticamente.
     // Referencia canónica que se adjunta automáticamente al elegir /imagen.
     // Usamos una sola imagen principal para evitar que varias caras compitan entre sí.
-    const REFERENCIAS_LUNARA_BASE = ['lunara-selfie-principal-20261230'];
+    const REFERENCIAS_LUNARA_BASE = ['lunara-referencia-realista'];
     const PERSONAS = {
         lunara: { nombre: 'Lunara ❤️', avatar: 'lunita1.png', placeholder: 'Escribí un mensaje...' }
     };
@@ -282,6 +344,8 @@
     let personaActiva = 'lunara';
     let tokenActivo = '';
     let appDesbloqueada = false;
+    let modoIntenso = false;
+    let zoomChatImgActual = 1;
     let terminalTimer = null;
     let terminalInicio = Date.now();
     let toquesSecretos = [];
@@ -317,6 +381,33 @@
         document.getElementById('comandos-btn').setAttribute('aria-expanded', 'false');
     }
 
+    function cerrarEmojis() {
+        const menu = document.getElementById('emoji-menu');
+        const btn = document.getElementById('emoji-btn');
+        if (menu) menu.classList.remove('abierto');
+        if (btn) { btn.classList.remove('activo'); btn.setAttribute('aria-expanded', 'false'); }
+    }
+
+    function alternarEmojis(event) {
+        event.stopPropagation();
+        cerrarComandos();
+        const menu = document.getElementById('emoji-menu');
+        const btn = document.getElementById('emoji-btn');
+        const abierto = menu.classList.toggle('abierto');
+        btn.classList.toggle('activo', abierto);
+        btn.setAttribute('aria-expanded', String(abierto));
+    }
+
+    function insertarEmoji(emoji) {
+        const inicio = input.selectionStart ?? input.value.length;
+        const fin = input.selectionEnd ?? inicio;
+        input.value = input.value.slice(0, inicio) + emoji + input.value.slice(fin);
+        input.focus();
+        const posicion = inicio + emoji.length;
+        input.setSelectionRange(posicion, posicion);
+        cerrarEmojis();
+    }
+
     function alternarComandos(event) {
         event.stopPropagation();
         const menu = document.getElementById('comandos-menu');
@@ -343,6 +434,12 @@
 
     document.addEventListener('click', event => {
         if (!document.getElementById('comandos-wrap').contains(event.target)) cerrarComandos();
+        if (!document.getElementById('emoji-wrap').contains(event.target)) cerrarEmojis();
+    });
+
+    document.getElementById('intenso-switch').addEventListener('change', event => {
+        modoIntenso = !!event.target.checked;
+        aviso(modoIntenso ? 'Modo intenso activado: motor alternativo' : 'Modo normal activado');
     });
 
     input.addEventListener('focus', () => { setTimeout(irAlFinal, 100); });
@@ -526,8 +623,27 @@
     }
 
     // ---------- MODALES ----------
-    function abrirChatImg(src) { document.getElementById('img-chat-full').src = src; document.getElementById('modal-chat-img').style.display = 'flex'; }
-    function cerrarChatImg() { document.getElementById('modal-chat-img').style.display = 'none'; }
+    function actualizarZoomChatImg() {
+        const img = document.getElementById('img-chat-full');
+        const etiqueta = document.getElementById('chat-img-zoom-label');
+        if (img) img.style.transform = 'scale(' + zoomChatImgActual + ')';
+        if (etiqueta) etiqueta.textContent = Math.round(zoomChatImgActual * 100) + '%';
+    }
+    function zoomChatImg(delta) {
+        zoomChatImgActual = Math.max(0.5, Math.min(3, zoomChatImgActual + delta));
+        actualizarZoomChatImg();
+    }
+    function restablecerZoomChatImg() {
+        zoomChatImgActual = 1;
+        actualizarZoomChatImg();
+    }
+    function abrirChatImg(src) {
+        zoomChatImgActual = 1;
+        document.getElementById('img-chat-full').src = src;
+        document.getElementById('modal-chat-img').style.display = 'flex';
+        actualizarZoomChatImg();
+    }
+    function cerrarChatImg() { document.getElementById('modal-chat-img').style.display = 'none'; restablecerZoomChatImg(); }
     function abrirPerfil() { abrirFoto(); }
     function abrirFoto() { document.getElementById('modal-foto').style.display = 'flex'; fotoActual = 0; actualizarFoto(); }
     function cerrarFoto() { document.getElementById('modal-foto').style.display = 'none'; }
@@ -934,7 +1050,7 @@
         const timer = setTimeout(() => ctrl.abort(), CLIENT_TIMEOUT_MS);
 
         try {
-            const body = { mensaje: text, persona: personaActiva, token: getToken() };
+            const body = { mensaje: text, persona: personaActiva, token: getToken(), modoIntenso: modoIntenso };
             if (imgs.length > 0) body.imagenes = imgs.map(d => d.split(',')[1]);
 
             const res = await fetch(APPS_SCRIPT_URL, {
