@@ -1350,13 +1350,14 @@
         try {
             const refsLunara = await cargarReferenciasLunara();
             const refsPierre = esPareja ? await cargarReferenciasPierre() : [];
+            const referenciasConPierre = refsPierre.map(r => r.dataUrl).concat(referencias);
             const res = await fetch(APPS_SCRIPT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body: JSON.stringify({
                     action: 'imagen',
                     prompt: prompt,
-                    referencias: referencias.map(d => d.split(',')[1]),
+                    referencias: referenciasConPierre.map(d => d.split(',')[1]),
                     referenciasLunara: refsLunara.map(r => r.dataUrl.split(',')[1]),
                     referenciasLunaraUrls: refsLunara.map(r => r.url),
                     referenciasPierre: refsPierre.map(r => r.dataUrl.split(',')[1]),
