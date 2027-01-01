@@ -266,6 +266,7 @@
                 <button class="comando-opcion solo-lunara" role="menuitem" onclick="elegirComando('sensual')"><span class="comando-icono">💋</span><span class="comando-texto"><span class="comando-nombre">Foto sensual</span><span class="comando-ayuda">Coqueta y sugerente</span></span></button>
                 <button class="comando-opcion solo-lunara" role="menuitem" onclick="elegirComando('boudoir')"><span class="comando-icono">🖤</span><span class="comando-texto"><span class="comando-nombre">Boudoir elegante</span><span class="comando-ayuda">Lencería adulta, sin desnudez explícita</span></span></button>
                 <button class="comando-opcion solo-lunara" role="menuitem" onclick="elegirComando('playa')"><span class="comando-icono">🏖️</span><span class="comando-texto"><span class="comando-nombre">Foto de playa</span><span class="comando-ayuda">Usa el prompt de referencia guardado</span></span></button>
+                <button class="comando-opcion solo-lunara" role="menuitem" onclick="elegirComando('pareja')"><span class="comando-icono">🫶</span><span class="comando-texto"><span class="comando-nombre">Foto de pareja</span><span class="comando-ayuda">Adjunta automáticamente a Lunara y a Pierre</span></span></button>
                 <div class="comandos-titulo">Herramientas</div>
                 <button class="comando-opcion" role="menuitem" onclick="elegirComando('evento')"><span class="comando-icono">📅</span><span class="comando-texto"><span class="comando-nombre">Crear evento</span><span class="comando-ayuda">Lo agrega a Calendar</span></span></button>
                 <button class="comando-opcion" role="menuitem" onclick="elegirComando('nota')"><span class="comando-icono">📝</span><span class="comando-texto"><span class="comando-nombre">Guardar nota</span><span class="comando-ayuda">La agrega a Keep</span></span></button>
@@ -334,6 +335,7 @@
     // Referencia canónica que se adjunta automáticamente al elegir /imagen.
     // Usamos una sola imagen principal para evitar que varias caras compitan entre sí.
     const REFERENCIAS_LUNARA_BASE = ['lunara-referencia-realista'];
+    const REFERENCIAS_PIERRE_BASE = ['pierre-referencia-pareja'];
     const PERSONAS = {
         lunara: { nombre: 'Lunara ❤️', avatar: 'lunita1.png', placeholder: 'Escribí un mensaje...' }
     };
@@ -341,7 +343,10 @@
     let fotoActual = 0;
     let imagenesAdjuntas = [];
     let referenciasLunaraCache = null;
+    let referenciasPierreCache = null;
     let mostrarReferenciaLunara = false;
+    let mostrarReferenciaPierre = false;
+    let usarReferenciaPierre = false;
     let streamCamara = null;
     let vocesDisponibles = [];
     let busy = false;
@@ -430,12 +435,14 @@
             sensual: '/imagen foto sensual y coqueta de Lunara adulta, vestido corto elegante, pose natural, luz cálida de dormitorio, fotografía realista tomada con teléfono, sugerente sin desnudez explícita',
             boudoir: '/imagen retrato boudoir elegante de Lunara adulta, lencería negra sofisticada, pose natural y segura, iluminación cálida cinematográfica, fotografía realista, sensual sin desnudez explícita',
             playa: '/imagen imagen de lunara, publicitaria para playas , no shorts , no vestidos ,no pantalones , no batas , no toallas , alejandose hacia el horizonte , cuerpo completo , hiperealismo , luz de dia , cabello mojado , posicion atletica',
+            pareja: '/imagen foto de pareja de Lunara y Pierre, ambos adultos, juntos en una escena natural y cariñosa, fotografía hiperrealista tomada con teléfono, luz natural, composición realista',
             evento: '/evento Título | AAAA-MM-DD HH:mm | 60 | lugar',
             nota: '/nota Título | contenido'
         };
         input.value = comandos[tipo] || '';
         cerrarComandos();
         if (['imagen', 'selfie', 'sensual', 'boudoir', 'playa'].includes(tipo)) activarReferenciaLunara();
+        if (tipo === 'pareja') activarReferenciaPareja();
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
     }
@@ -775,11 +782,28 @@
         return referenciasLunaraCache;
     }
 
+    async function cargarReferenciasPierre() {
+        if (referenciasPierreCache) return referenciasPierreCache;
+        const encontradas = await Promise.all(REFERENCIAS_PIERRE_BASE.map(resolverReferenciaLunara));
+        referenciasPierreCache = encontradas.filter(Boolean);
+        return referenciasPierreCache;
+    }
+
     async function activarReferenciaLunara() {
         mostrarReferenciaLunara = true;
         renderizarMiniaturas();
         const refs = await cargarReferenciasLunara();
         if (!refs.length) aviso('No encontré las fotos de referencia de Lunara en GitHub');
+        renderizarMiniaturas();
+    }
+
+    async function activarReferenciaPareja() {
+        mostrarReferenciaLunara = true;
+        mostrarReferenciaPierre = true;
+        usarReferenciaPierre = true;
+        renderizarMiniaturas();
+        const resultados = await Promise.all([cargarReferenciasLunara(), cargarReferenciasPierre()]);
+        if (!resultados[0].length || !resultados[1].length) aviso('No encontré una de las referencias de pareja en GitHub');
         renderizarMiniaturas();
     }
 
@@ -812,7 +836,8 @@
     function renderizarMiniaturas() {
         previewArea.innerHTML = '';
         const refAuto = mostrarReferenciaLunara && referenciasLunaraCache && referenciasLunaraCache[0];
-        if (imagenesAdjuntas.length === 0 && !refAuto) { previewArea.style.display = 'none'; return; }
+        const refPierre = mostrarReferenciaPierre && referenciasPierreCache && referenciasPierreCache[0];
+        if (imagenesAdjuntas.length === 0 && !refAuto && !refPierre) { previewArea.style.display = 'none'; return; }
         previewArea.style.display = 'flex';
         if (refAuto) {
             const div = document.createElement('div');
@@ -821,6 +846,16 @@
             img.src = refAuto.dataUrl;
             const etiqueta = document.createElement('span');
             etiqueta.className = 'ref-auto-etiqueta'; etiqueta.textContent = 'Lunara ✓';
+            div.appendChild(img); div.appendChild(etiqueta);
+            previewArea.appendChild(div);
+        }
+        if (refPierre) {
+            const div = document.createElement('div');
+            div.className = 'preview-box referencia-auto';
+            const img = document.createElement('img');
+            img.src = refPierre.dataUrl;
+            const etiqueta = document.createElement('span');
+            etiqueta.className = 'ref-auto-etiqueta'; etiqueta.textContent = 'Pierre ✓';
             div.appendChild(img); div.appendChild(etiqueta);
             previewArea.appendChild(div);
         }
@@ -1301,7 +1336,7 @@
     }
 
     // /imagen acepta además las fotos adjuntas como referencias de Pierre o de la escena.
-    async function procesarImagen(prompt, referencias = []) {
+    async function procesarImagen(prompt, referencias = [], esPareja = false) {
         busy = true; sendBtn.disabled = true;
         const typing = document.createElement('div');
         typing.className = 'message received';
@@ -1314,6 +1349,7 @@
         const timer = setTimeout(() => ctrl.abort(), CLIENT_TIMEOUT_MS);
         try {
             const refsLunara = await cargarReferenciasLunara();
+            const refsPierre = esPareja ? await cargarReferenciasPierre() : [];
             const res = await fetch(APPS_SCRIPT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1323,6 +1359,8 @@
                     referencias: referencias.map(d => d.split(',')[1]),
                     referenciasLunara: refsLunara.map(r => r.dataUrl.split(',')[1]),
                     referenciasLunaraUrls: refsLunara.map(r => r.url),
+                    referenciasPierre: refsPierre.map(r => r.dataUrl.split(',')[1]),
+                    referenciasPierreUrls: refsPierre.map(r => r.url),
                     persona: personaActiva,
                     token: getToken()
                 }),
@@ -1337,7 +1375,7 @@
             clearTimeout(timer);
             typing.remove();
             if (!errorMsg && data) addMessage(data.respuesta, 'received', data.imgUrl, null, true);
-            else addError(errorMsg, () => procesarImagen(prompt));
+            else addError(errorMsg, () => procesarImagen(prompt, referencias, esPareja));
             busy = false; sendBtn.disabled = false;
             input.focus();
         }
@@ -1353,10 +1391,11 @@
             const prompt = text.replace(/^\/imagen\s*/i, '').trim();
             if (!prompt) { aviso('Escribí qué imagen querés: /imagen una playa al atardecer'); return; }
             const refs = [...imagenesAdjuntas];
+            const esPareja = usarReferenciaPierre;
             addMessage(text, 'sent', refs[0] || null);
             input.value = '';
-            imagenesAdjuntas = []; mostrarReferenciaLunara = false; renderizarMiniaturas();
-            procesarImagen(prompt, refs);
+            imagenesAdjuntas = []; mostrarReferenciaLunara = false; mostrarReferenciaPierre = false; usarReferenciaPierre = false; renderizarMiniaturas();
+            procesarImagen(prompt, refs, esPareja);
             return;
         }
 
