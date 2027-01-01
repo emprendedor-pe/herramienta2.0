@@ -123,15 +123,17 @@
 
         #modal-foto, #modal-camara, #modal-chat-img { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 100; justify-content: center; align-items: center; flex-direction: column; }
         #modal-camara { background: #000; z-index: 110; }
-        #modal-chat-img { z-index: 120; cursor: zoom-out; overflow: auto; }
+        #modal-chat-img { z-index: 120; cursor: zoom-out; overflow: hidden; }
 
         .galeria-container { position: relative; width: 100%; display: flex; justify-content: center; align-items: center; }
         #modal-foto img { max-width: 85%; max-height: 75vh; border-radius: 10px; object-fit: contain; }
-        #img-chat-full { max-width: 95%; max-height: 82%; object-fit: contain; border-radius: 8px; cursor: default; box-shadow: 0 0 20px rgba(0,0,0,0.8); transform-origin: center center; transition: transform .18s ease; }
-        #chat-img-controls { display: flex; align-items: center; gap: 8px; margin-top: 12px; z-index: 2; }
-        .chat-img-control { min-width: 38px; height: 34px; padding: 0 10px; border: 0; border-radius: 17px; background: #00a884; color: #111b21; font-weight: 700; cursor: pointer; }
+        #img-chat-full { max-width: 94%; max-height: 90%; object-fit: contain; border-radius: 8px; cursor: grab; user-select: none; touch-action: none; box-shadow: 0 0 20px rgba(0,0,0,0.8); transform-origin: center center; transition: transform .12s ease; }
+        #img-chat-full.arrastrando { cursor: grabbing; transition: none; }
+        #chat-img-controls { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid rgba(255,255,255,.18); border-radius: 22px; background: rgba(25, 35, 40, .88); z-index: 2; box-shadow: 0 5px 20px rgba(0,0,0,.45); }
+        .chat-img-control { min-width: 34px; height: 30px; padding: 0 8px; border: 0; border-radius: 15px; background: #00a884; color: #111b21; font-weight: 700; cursor: pointer; }
         .chat-img-control:hover { filter: brightness(1.12); }
-        #chat-img-zoom-label { min-width: 48px; color: #e9edef; text-align: center; font-size: 13px; }
+        #chat-img-zoom-label { min-width: 48px; color: #e9edef; text-align: center; font-size: 12px; }
+        #chat-img-drag-hint { color: #aebac1; font-size: 11px; white-space: nowrap; padding: 0 4px; }
 
         .nav-btn { position: absolute; background: rgba(255,255,255,0.2); color: white; border: none; font-size: 30px; padding: 10px 15px; cursor: pointer; border-radius: 5px; }
         #prev-btn { left: 15px; } #next-btn { right: 15px; }
@@ -207,6 +209,7 @@
         <span id="chat-img-zoom-label">100%</span>
         <button type="button" class="chat-img-control" onclick="zoomChatImg(0.25)" aria-label="Acercar">＋</button>
         <button type="button" class="chat-img-control" onclick="restablecerZoomChatImg()" aria-label="Restablecer zoom">1:1</button>
+        <span id="chat-img-drag-hint">Arrastra</span>
         <button type="button" class="chat-img-control" onclick="cerrarChatImg()" aria-label="Cerrar foto">Cerrar</button>
     </div>
 </div>
@@ -346,6 +349,9 @@
     let appDesbloqueada = false;
     let modoIntenso = false;
     let zoomChatImgActual = 1;
+    let zoomChatImgX = 0, zoomChatImgY = 0;
+    let zoomChatImgArrastrando = false;
+    let zoomChatImgInicioX = 0, zoomChatImgInicioY = 0;
     let terminalTimer = null;
     let terminalInicio = Date.now();
     let toquesSecretos = [];
@@ -626,24 +632,63 @@
     function actualizarZoomChatImg() {
         const img = document.getElementById('img-chat-full');
         const etiqueta = document.getElementById('chat-img-zoom-label');
-        if (img) img.style.transform = 'scale(' + zoomChatImgActual + ')';
+        if (img) img.style.transform = 'translate(' + zoomChatImgX + 'px, ' + zoomChatImgY + 'px) scale(' + zoomChatImgActual + ')';
         if (etiqueta) etiqueta.textContent = Math.round(zoomChatImgActual * 100) + '%';
     }
     function zoomChatImg(delta) {
-        zoomChatImgActual = Math.max(0.5, Math.min(3, zoomChatImgActual + delta));
+        zoomChatImgActual = Math.max(0.5, Math.min(8, zoomChatImgActual + delta));
+        if (zoomChatImgActual <= 1) { zoomChatImgX = 0; zoomChatImgY = 0; }
         actualizarZoomChatImg();
     }
     function restablecerZoomChatImg() {
         zoomChatImgActual = 1;
+        zoomChatImgX = 0;
+        zoomChatImgY = 0;
         actualizarZoomChatImg();
     }
     function abrirChatImg(src) {
-        zoomChatImgActual = 1;
+        restablecerZoomChatImg();
         document.getElementById('img-chat-full').src = src;
         document.getElementById('modal-chat-img').style.display = 'flex';
         actualizarZoomChatImg();
     }
     function cerrarChatImg() { document.getElementById('modal-chat-img').style.display = 'none'; restablecerZoomChatImg(); }
+
+    function iniciarArrastreChatImg(event) {
+        if (zoomChatImgActual <= 1) return;
+        zoomChatImgArrastrando = true;
+        zoomChatImgInicioX = event.clientX - zoomChatImgX;
+        zoomChatImgInicioY = event.clientY - zoomChatImgY;
+        const img = document.getElementById('img-chat-full');
+        img.classList.add('arrastrando');
+        img.setPointerCapture?.(event.pointerId);
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    function moverArrastreChatImg(event) {
+        if (!zoomChatImgArrastrando) return;
+        zoomChatImgX = event.clientX - zoomChatImgInicioX;
+        zoomChatImgY = event.clientY - zoomChatImgInicioY;
+        actualizarZoomChatImg();
+        event.preventDefault();
+    }
+    function terminarArrastreChatImg(event) {
+        if (!zoomChatImgArrastrando) return;
+        zoomChatImgArrastrando = false;
+        document.getElementById('img-chat-full').classList.remove('arrastrando');
+        document.getElementById('img-chat-full').releasePointerCapture?.(event.pointerId);
+    }
+    const chatImgModal = document.getElementById('modal-chat-img');
+    const chatImgElement = document.getElementById('img-chat-full');
+    chatImgElement.addEventListener('pointerdown', iniciarArrastreChatImg);
+    chatImgElement.addEventListener('pointermove', moverArrastreChatImg);
+    chatImgElement.addEventListener('pointerup', terminarArrastreChatImg);
+    chatImgElement.addEventListener('pointercancel', terminarArrastreChatImg);
+    chatImgModal.addEventListener('wheel', event => {
+        if (chatImgModal.style.display !== 'flex') return;
+        event.preventDefault();
+        zoomChatImg(event.deltaY < 0 ? 0.25 : -0.25);
+    }, { passive: false });
     function abrirPerfil() { abrirFoto(); }
     function abrirFoto() { document.getElementById('modal-foto').style.display = 'flex'; fotoActual = 0; actualizarFoto(); }
     function cerrarFoto() { document.getElementById('modal-foto').style.display = 'none'; }
