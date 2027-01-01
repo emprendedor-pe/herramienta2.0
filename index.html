@@ -265,6 +265,7 @@
                 <button class="comando-opcion solo-lunara" role="menuitem" onclick="elegirComando('selfie')"><span class="comando-icono">🤳</span><span class="comando-texto"><span class="comando-nombre">Selfie natural</span><span class="comando-ayuda">Foto casual tomada con teléfono</span></span></button>
                 <button class="comando-opcion solo-lunara" role="menuitem" onclick="elegirComando('sensual')"><span class="comando-icono">💋</span><span class="comando-texto"><span class="comando-nombre">Foto sensual</span><span class="comando-ayuda">Coqueta y sugerente</span></span></button>
                 <button class="comando-opcion solo-lunara" role="menuitem" onclick="elegirComando('boudoir')"><span class="comando-icono">🖤</span><span class="comando-texto"><span class="comando-nombre">Boudoir elegante</span><span class="comando-ayuda">Lencería adulta, sin desnudez explícita</span></span></button>
+                <button class="comando-opcion solo-lunara" role="menuitem" onclick="elegirComando('playa')"><span class="comando-icono">🏖️</span><span class="comando-texto"><span class="comando-nombre">Foto de playa</span><span class="comando-ayuda">Usa el prompt de referencia guardado</span></span></button>
                 <div class="comandos-titulo">Herramientas</div>
                 <button class="comando-opcion" role="menuitem" onclick="elegirComando('evento')"><span class="comando-icono">📅</span><span class="comando-texto"><span class="comando-nombre">Crear evento</span><span class="comando-ayuda">Lo agrega a Calendar</span></span></button>
                 <button class="comando-opcion" role="menuitem" onclick="elegirComando('nota')"><span class="comando-icono">📝</span><span class="comando-texto"><span class="comando-nombre">Guardar nota</span><span class="comando-ayuda">La agrega a Keep</span></span></button>
@@ -428,12 +429,13 @@
             selfie: '/imagen selfie casual de Lunara mirando a la cámara, expresión natural, luz suave de ventana, sin filtros, tomada con teléfono',
             sensual: '/imagen foto sensual y coqueta de Lunara adulta, vestido corto elegante, pose natural, luz cálida de dormitorio, fotografía realista tomada con teléfono, sugerente sin desnudez explícita',
             boudoir: '/imagen retrato boudoir elegante de Lunara adulta, lencería negra sofisticada, pose natural y segura, iluminación cálida cinematográfica, fotografía realista, sensual sin desnudez explícita',
+            playa: '/imagen imagen de lunara, publicitaria para playas , no shorts , no vestidos ,no pantalones , no batas , no toallas , alejandose hacia el horizonte , cuerpo completo , hiperealismo , luz de dia , cabello mojado , posicion atletica',
             evento: '/evento Título | AAAA-MM-DD HH:mm | 60 | lugar',
             nota: '/nota Título | contenido'
         };
         input.value = comandos[tipo] || '';
         cerrarComandos();
-        if (['imagen', 'selfie', 'sensual', 'boudoir'].includes(tipo)) activarReferenciaLunara();
+        if (['imagen', 'selfie', 'sensual', 'boudoir', 'playa'].includes(tipo)) activarReferenciaLunara();
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
     }
